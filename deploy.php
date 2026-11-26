@@ -126,7 +126,7 @@ if ($is_authenticated && !empty($action)) {
 
     if ($action === 'clean_cpanel') {
         $output_log[] = "=== CLEANING UNCOMMITTED SERVER RUNTIME CHANGES ===";
-        $r1 = run_shell_cmd("{$git} update-index --no-skip-worktree program/visualization/menu.php program/python/menu.php sitemap.xml 2>&1 || true");
+        $r1 = run_shell_cmd("{$git} update-index --no-assume-unchanged --no-skip-worktree program/python/program_21.11.25.php program/python/program_pyodide_22.11.25.php program/visualization/menu.php program/python/menu.php sitemap.xml counter.txt 2>&1 || true");
         $output_log[] = "$ {$r1['cmd']}\n{$r1['output']}";
         $r2 = run_shell_cmd("{$git} checkout -f -- .");
         $output_log[] = "$ {$r2['cmd']}\n{$r2['output']}";
@@ -139,7 +139,7 @@ if ($is_authenticated && !empty($action)) {
 
     if ($action === 'git_pull' || $action === 'full_deploy') {
         $output_log[] = "=== [1/3] EXECUTING GIT SYNCHRONIZATION ===";
-        run_shell_cmd("{$git} update-index --no-skip-worktree program/visualization/menu.php program/python/menu.php sitemap.xml 2>&1 || true");
+        run_shell_cmd("{$git} update-index --no-assume-unchanged --no-skip-worktree program/python/program_21.11.25.php program/python/program_pyodide_22.11.25.php program/visualization/menu.php program/python/menu.php sitemap.xml counter.txt 2>&1 || true");
         $res0 = run_shell_cmd("{$git} reset --hard HEAD");
         $output_log[] = "$ {$res0['cmd']}\n{$res0['output']}";
 

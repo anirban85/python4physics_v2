@@ -45,8 +45,8 @@ $output = '';
 
 if ($action === 'fix_and_pull' || $action === 'force_reset') {
     $steps = [];
-    $steps[] = "=== Step 1: Remove skip-worktree flags on locked files ===";
-    $steps[] = run_git("update-index --no-skip-worktree program/visualization/menu.php sitemap.xml");
+    $steps[] = "=== Step 1: Remove assume-unchanged & skip-worktree flags on locked files ===";
+    $steps[] = run_git("update-index --no-assume-unchanged --no-skip-worktree program/python/program_21.11.25.php program/python/program_pyodide_22.11.25.php program/visualization/menu.php program/python/menu.php sitemap.xml counter.txt");
 
     $steps[] = "=== Step 2: Force discard any dirty working tree changes ===";
     $steps[] = run_git("checkout -f -- .");
@@ -61,8 +61,8 @@ if ($action === 'fix_and_pull' || $action === 'force_reset') {
     $steps[] = "=== Step 5: Safely clean untracked runtime artifacts (preserving cPanel SSL/config) ===";
     $steps[] = run_git("clean -fd -e .well-known -e cgi-bin -e db_config.php -e .env -e error_log -e php_errorlog -e counter.txt");
 
-    $steps[] = "=== Step 6: Lock volatile / dated files as assume-unchanged ===";
-    $steps[] = run_git("update-index --assume-unchanged program/python/program_21.11.25.php program/python/program_pyodide_22.11.25.php counter.txt");
+    $steps[] = "=== Step 6: Only ignore runtime counter.txt changes ===";
+    $steps[] = run_git("update-index --assume-unchanged counter.txt");
 
     $steps[] = "=== Step 7: Verify Final Git Status ===";
     $steps[] = run_git("status");
