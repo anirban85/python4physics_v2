@@ -51,14 +51,15 @@ if ($action === 'fix_and_pull' || $action === 'force_reset') {
     $steps[] = "=== Step 2: Force discard any dirty working tree changes ===";
     $steps[] = run_git("checkout -f -- .");
 
-    $steps[] = "=== Step 3: Fetch latest commits from origin/master ===";
-    $steps[] = run_git("fetch origin master");
+    $steps[] = "=== Step 3: Ensure remote URL & fetch latest commits from origin/master ===";
+    $steps[] = run_git("remote set-url origin https://github.com/anirban85/python4physics_v2.git");
+    $steps[] = run_git("-c http.version=HTTP/1.1 fetch origin master");
 
     $steps[] = "=== Step 4: Hard reset local branch to match origin/master exactly ===";
     $steps[] = run_git("reset --hard origin/master");
 
-    $steps[] = "=== Step 5: Clean untracked files if any ===";
-    $steps[] = run_git("clean -fd");
+    $steps[] = "=== Step 5: Safely clean untracked runtime artifacts (preserving cPanel SSL/config) ===";
+    $steps[] = run_git("clean -fd -e .well-known -e cgi-bin -e db_config.php -e .env -e error_log -e php_errorlog -e counter.txt");
 
     $steps[] = "=== Step 6: Lock volatile / dated files as assume-unchanged ===";
     $steps[] = run_git("update-index --assume-unchanged program/python/program_21.11.25.php program/python/program_pyodide_22.11.25.php counter.txt");
@@ -66,6 +67,17 @@ if ($action === 'fix_and_pull' || $action === 'force_reset') {
     $steps[] = "=== Step 7: Verify Final Git Status ===";
     $steps[] = run_git("status");
 
+    $output = implode("\n", array_filter($steps, fn($s) => $s !== ''));
+} elseif ($action === 'diagnose') {
+    $steps = [];
+    $steps[] = "=== Git Remote & Branch Config ===";
+    $steps[] = run_git("remote -v");
+    $steps[] = "=== Working Tree Status (what blocks cPanel Deploy) ===";
+    $steps[] = run_git("status --short") ?: "(clean)";
+    $steps[] = "=== Remote Connectivity Test (git ls-remote) ===";
+    $steps[] = run_git("-c http.version=HTTP/1.1 ls-remote https://github.com/anirban85/python4physics_v2.git HEAD");
+    $steps[] = "=== .cpanel.yml Check ===";
+    $steps[] = file_exists(__DIR__ . '/.cpanel.yml') ? file_get_contents(__DIR__ . '/.cpanel.yml') : "MISSING .cpanel.yml!";
     $output = implode("\n", array_filter($steps, fn($s) => $s !== ''));
 } elseif ($action === 'deploy_to_public_html') {
     $steps = [];
@@ -191,6 +203,9 @@ $recent_log = run_git("log -n 3 --oneline");
             <a href="?action=unlock_only" class="btn">
                 &#128275; Unlock Skip-Worktree Only
             </a>
+            <a href="?action=diagnose" class="btn">
+                &#128269; Diagnose cPanel / Remote Error
+            </a>
         </div>
     </div>
 
@@ -206,9 +221,9 @@ $recent_log = run_git("log -n 3 --oneline");
     <div class="card">
         <h2>cPanel Terminal Copy-Paste (Alternative)</h2>
         <p style="color: #94a3b8; font-size: 0.9rem;">
-            If you have the cPanel Terminal open, copy and paste this one-liner:
+            If cPanel says <em>&ldquo;could not contact the remote repository&rdquo;</em> or <em>&ldquo;cannot deploy&rdquo;</em>, run this in cPanel Terminal:
         </p>
-        <div class="code-block">cd /home/python4p/v2.python4physics.in &amp;&amp; git update-index --no-skip-worktree program/visualization/menu.php sitemap.xml &amp;&amp; git reset --hard origin/master</div>
+        <div class="code-block">cd /home/python4p/public_html &amp;&amp; git remote set-url origin https://github.com/anirban85/python4physics_v2.git &amp;&amp; git update-index --no-skip-worktree program/visualization/menu.php program/python/menu.php sitemap.xml 2&gt;/dev/null; git -c http.version=HTTP/1.1 fetch origin master &amp;&amp; git reset --hard origin/master &amp;&amp; git clean -fd -e .well-known -e cgi-bin -e db_config.php -e .env -e error_log -e php_errorlog -e counter.txt &amp;&amp; git update-index --assume-unchanged counter.txt &amp;&amp; git status</div>
     </div>
 </body>
 </html>

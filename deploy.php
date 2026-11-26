@@ -23,7 +23,17 @@ if (isset($_GET['token']) && $_GET['token'] === $secret_token) {
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $output_log = [];
 
+function get_deploy_git_bin() {
+    foreach (['/usr/local/cpanel/3rdparty/bin/git', '/usr/bin/git', '/bin/git', 'git'] as $bin) {
+        if (@file_exists($bin) && @is_executable($bin)) {
+            return $bin;
+        }
+    }
+    return 'git';
+}
+
 function run_shell_cmd($cmd) {
+    @chdir(__DIR__);
     $output = [];
     $return_var = 0;
     exec($cmd . ' 2>&1', $output, $return_var);
@@ -34,27 +44,123 @@ function run_shell_cmd($cmd) {
     ];
 }
 
+function download_github_zip_fallback(&$log) {
+    if (!function_exists('curl_init') || !class_exists('ZipArchive')) {
+        $log[] = "[FALLBACK] cURL or ZipArchive PHP extension is unavailable.";
+        return false;
+    }
+    $zipUrl = 'https://github.com/anirban85/python4physics_v2/archive/refs/heads/master.zip';
+    $tmpZip = sys_get_temp_dir() . '/p4p_master_' . time() . '.zip';
+    $ch = curl_init($zipUrl);
+    $fp = @fopen($tmpZip, 'wb');
+    if (!$fp) {
+        $log[] = "[FALLBACK] Could not open temp file {$tmpZip}.";
+        return false;
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_FILE => $fp,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT => 60,
+        CURLOPT_USERAGENT => 'Python4Physics-Deploy/1.0',
+        CURLOPT_IPRESOLVE => defined('CURL_IPRESOLVE_V4') ? CURL_IPRESOLVE_V4 : 0,
+    ]);
+    $ok = curl_exec($ch);
+    $err = curl_error($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    fclose($fp);
+
+    if (!$ok || $code >= 400 || !file_exists($tmpZip) || filesize($tmpZip) < 1024) {
+        @unlink($tmpZip);
+        $log[] = "[FALLBACK ERROR] ZIP download failed (HTTP {$code}): {$err}";
+        return false;
+    }
+
+    $zip = new ZipArchive();
+    if ($zip->open($tmpZip) !== true) {
+        @unlink($tmpZip);
+        $log[] = "[FALLBACK ERROR] Unable to open downloaded archive.";
+        return false;
+    }
+
+    $skipPrefixes = ['.git/', 'db_config.php', '.env', '.well-known/', 'cgi-bin/', 'counter.txt'];
+    $copied = 0;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $entry = $zip->getNameIndex($i);
+        // Strip top-level folder "python4physics_v2-master/"
+        $slashPos = strpos($entry, '/');
+        if ($slashPos === false) continue;
+        $rel = substr($entry, $slashPos + 1);
+        if ($rel === '' || str_ends_with($rel, '/')) continue;
+
+        $shouldSkip = false;
+        foreach ($skipPrefixes as $prefix) {
+            if ($rel === $prefix || str_starts_with($rel, $prefix)) {
+                $shouldSkip = true;
+                break;
+            }
+        }
+        if ($shouldSkip) continue;
+
+        $dest = __DIR__ . '/' . $rel;
+        $destDir = dirname($dest);
+        if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
+        $stream = $zip->getStream($entry);
+        if ($stream) {
+            $data = stream_get_contents($stream);
+            fclose($stream);
+            if ($data !== false && @file_put_contents($dest, $data) !== false) {
+                $copied++;
+            }
+        }
+    }
+    $zip->close();
+    @unlink($tmpZip);
+    $log[] = "[FALLBACK SUCCESS] Extracted {$copied} repository files from GitHub master ZIP archive (preserving db_config.php & runtime data).";
+    return true;
+}
+
 // Handle deployment actions if authenticated
 if ($is_authenticated && !empty($action)) {
+    $git = escapeshellcmd(get_deploy_git_bin());
+
+    if ($action === 'clean_cpanel') {
+        $output_log[] = "=== CLEANING UNCOMMITTED SERVER RUNTIME CHANGES ===";
+        $r1 = run_shell_cmd("{$git} update-index --no-skip-worktree program/visualization/menu.php program/python/menu.php sitemap.xml 2>&1 || true");
+        $output_log[] = "$ {$r1['cmd']}\n{$r1['output']}";
+        $r2 = run_shell_cmd("{$git} checkout -f -- .");
+        $output_log[] = "$ {$r2['cmd']}\n{$r2['output']}";
+        $r3 = run_shell_cmd("{$git} clean -fd -e .well-known -e cgi-bin -e db_config.php -e .env -e error_log -e php_errorlog -e counter.txt");
+        $output_log[] = "$ {$r3['cmd']}\n{$r3['output']}";
+        $r4 = run_shell_cmd("{$git} update-index --assume-unchanged counter.txt 2>&1 || true");
+        $r5 = run_shell_cmd("{$git} status -s");
+        $output_log[] = "Final git status:\n" . ($r5['output'] ?: "(clean working tree — ready for cPanel Deploy!)");
+    }
+
     if ($action === 'git_pull' || $action === 'full_deploy') {
         $output_log[] = "=== [1/3] EXECUTING GIT SYNCHRONIZATION ===";
-        // Clean local uncommitted files or conflicts
-        $res0 = run_shell_cmd('git reset --hard HEAD');
+        run_shell_cmd("{$git} update-index --no-skip-worktree program/visualization/menu.php program/python/menu.php sitemap.xml 2>&1 || true");
+        $res0 = run_shell_cmd("{$git} reset --hard HEAD");
         $output_log[] = "$ {$res0['cmd']}\n{$res0['output']}";
 
-        $res1 = run_shell_cmd('git clean -fd');
+        $res1 = run_shell_cmd("{$git} clean -fd -e .well-known -e cgi-bin -e db_config.php -e .env -e error_log -e php_errorlog -e counter.txt");
         $output_log[] = "$ {$res1['cmd']}\n{$res1['output']}";
 
-        // Fetch from GitHub master
-        $res2 = run_shell_cmd('git fetch origin master');
+        // Ensure HTTPS public remote & HTTP/1.1 compatibility on shared hosting
+        run_shell_cmd("{$git} remote set-url origin https://github.com/anirban85/python4physics_v2.git");
+        $res2 = run_shell_cmd("{$git} -c http.version=HTTP/1.1 fetch origin master");
         $output_log[] = "$ {$res2['cmd']}\n{$res2['output']}";
 
-        // Reset to origin/master
-        $res3 = run_shell_cmd('git reset --hard origin/master');
-        $output_log[] = "$ {$res3['cmd']}\n{$res3['output']}";
-
-        $res4 = run_shell_cmd('git log -n 1 --oneline');
-        $output_log[] = "Current Server HEAD: {$res4['output']}\n";
+        if ($res2['status'] === 0) {
+            $res3 = run_shell_cmd("{$git} reset --hard origin/master");
+            $output_log[] = "$ {$res3['cmd']}\n{$res3['output']}";
+            run_shell_cmd("{$git} update-index --assume-unchanged counter.txt 2>&1 || true");
+            $res4 = run_shell_cmd("{$git} log -n 1 --oneline");
+            $output_log[] = "Current Server HEAD: {$res4['output']}\n";
+        } else {
+            $output_log[] = "[WARNING] Direct git fetch could not reach GitHub (exit {$res2['status']}). Attempting PHP IPv4 Archive Sync...";
+            download_github_zip_fallback($output_log);
+        }
     }
 
     if ($action === 'migrate_db' || $action === 'full_deploy') {
@@ -173,6 +279,13 @@ $page_title = "Deployment & Sync Control Hub";
                     <input type="hidden" name="action" value="sync_sitemap">
                     <button type="submit" class="btn-modern btn-secondary" style="width: 100%; justify-content: center; padding: 0.85rem 1rem;">
                         <i class="fa-solid fa-sitemap"></i> Sync Sitemap.xml
+                    </button>
+                </form>
+
+                <form method="POST">
+                    <input type="hidden" name="action" value="clean_cpanel">
+                    <button type="submit" class="btn-modern btn-secondary" style="width: 100%; justify-content: center; padding: 0.85rem 1rem;">
+                        <i class="fa-solid fa-broom"></i> Clean Tree for cPanel Deploy
                     </button>
                 </form>
             </div>

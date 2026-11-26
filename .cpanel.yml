@@ -2,6 +2,6 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/python4p/public_html
-    - /bin/cp -R * $DEPLOYPATH 2>/dev/null || true
     - export DEPLOYPATH_V2=/home/python4p/v2.python4physics.in
-    - /bin/cp -R * $DEPLOYPATH_V2 2>/dev/null || true
+    - if [ "$PWD" != "$DEPLOYPATH" ]; then /bin/cp -Rf * "$DEPLOYPATH"/ 2>/dev/null || true; fi
+    - if [ -d "$DEPLOYPATH_V2" ] && [ "$PWD" != "$DEPLOYPATH_V2" ]; then /bin/cp -Rf * "$DEPLOYPATH_V2"/ 2>/dev/null || true; fi

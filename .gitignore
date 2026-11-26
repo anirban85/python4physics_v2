@@ -8,8 +8,15 @@ recovered.txt
 latex_head_recovered.txt
 
 # Runtime output and caches
+.well-known/
+cgi-bin/
+php_errorlog
 error_log
 *.log
+*.tmp
+program/gnuplot/user_*
+program/latex/user_*
+program/python/user_*
 program/python/cache/*
 program/python/ratelimit/*
 program/python/tmp/*
