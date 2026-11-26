@@ -38,23 +38,16 @@ $stmt->close();
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
+     crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-1857733312974112">
     <!-- GTM + deferred ads preserved -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-NRDD47HL');</script>
-    <script>
-    function loadAdsDeferred(){
-        var s=document.createElement('script');
-        s.async=true;
-        s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112';
-        s.crossOrigin='anonymous';
-        document.body.appendChild(s);
-    }
-    if('requestIdleCallback'in window) requestIdleCallback(loadAdsDeferred,{timeout:2000});
-    else setTimeout(loadAdsDeferred,2000);
-    </script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

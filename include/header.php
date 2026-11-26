@@ -2,7 +2,7 @@
 /**
  * Python4Physics - Global Standardized Header
  */
-if (!isset($siteurl)) {
+if (!isset($siteurl) || !isset($adsense_client_id)) {
     require_once __DIR__ . '/../site_config.php';
 }
 

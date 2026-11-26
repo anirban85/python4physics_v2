@@ -49,8 +49,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-NRDD47HL');</script>
 <!-- End Google Tag Manager -->
 <!-- Google Ad start -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9571171868366621"
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
      crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-1857733312974112">
 <!-- Google Ad End -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -494,12 +495,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 </main>
 <!-- Ad start -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9571171868366621"
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
      crossorigin="anonymous"></script>
 <!-- rectangular -->
 <ins class="adsbygoogle"
      style="display:block"
-     data-ad-client="ca-pub-9571171868366621"
+     data-ad-client="ca-pub-1857733312974112"
      data-ad-slot="2019320028"
      data-ad-format="auto"
      data-full-width-responsive="true"></ins>

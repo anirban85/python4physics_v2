@@ -136,6 +136,10 @@ $recent_log = run_git("log -n 3 --oneline");
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
+     crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-1857733312974112">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Git Permanent Sync & Deployment Tool - Python4Physics</title>

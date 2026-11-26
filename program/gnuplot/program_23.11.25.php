@@ -52,7 +52,8 @@ $stmt->close();
 	<!-- Google Ad start -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
      crossorigin="anonymous"></script>
-	<!-- Google Ad End -->
+	    <meta name="google-adsense-account" content="ca-pub-1857733312974112">
+<!-- Google Ad End -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Gnuplot for easy and powerful data visualization">

@@ -30,6 +30,10 @@ try {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
+     crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-1857733312974112">
     <meta charset="UTF-8">
     <title>Visualization Setup & Migration Status</title>
     <style>

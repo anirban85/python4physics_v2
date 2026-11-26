@@ -46,18 +46,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-NRDD47HL');</script>
 <!-- End Google Tag Manager -->
-<script>
-function loadAdsDeferred(){
-    var s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112';
-    s.crossOrigin = 'anonymous';
-    document.body.appendChild(s);
-}
-if ('requestIdleCallback' in window) requestIdleCallback(loadAdsDeferred, {timeout:2000}); else setTimeout(loadAdsDeferred, 2000);
-</script>
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1857733312974112"
+     crossorigin="anonymous"></script>
 
-    <meta charset="UTF-8">
+        <meta name="google-adsense-account" content="ca-pub-1857733312974112">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Master computational physics with Python (Client-side execution via Pyodide)">
     <meta name="keywords" content="<?php echo htmlspecialchars($header_text); ?>">
